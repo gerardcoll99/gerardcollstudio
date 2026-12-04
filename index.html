@@ -272,6 +272,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.025em;margin:0;text-wrap:ba
 .tcard{margin:0;background:var(--bg2);border-radius:22px;padding:28px 26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.7)}
 .tcard .st{letter-spacing:3px;font-size:15px;color:var(--fg)}.tcard .st i{font-style:normal;color:var(--line)}
 .tcard blockquote{margin:0;font-size:18px;line-height:1.45}
+.tcard blockquote.long{font-size:16px;line-height:1.5}
 .tst-cta{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:24px;color:var(--muted);font-size:17px}
 .tcar:has(.tcards:not(:empty)) ~ .tst-cta #tst-empty{display:none}
 .tst-cta .more{color:#2997ff}
@@ -499,7 +500,7 @@ dialog[open] ~ .cue{display:none}
     <label><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
     <label><span>Rol y empresa</span><input name="rol" placeholder="Productora en Estudio X" required></label>
     <label><span>Trabajamos como</span><select name="relacion"><option>Cliente</option><option>Agencia</option><option>Productora</option><option>Filmmaker</option><option>Otro</option></select></label>
-    <label class="full"><span>Tu experiencia <em id="rv-count">0/280</em></span><textarea name="testimonio" rows="4" maxlength="280" required placeholder="¿Cómo fue trabajar juntos?"></textarea></label>
+    <label class="full"><span>Tu experiencia <em id="rv-count">0/560</em></span><textarea name="testimonio" rows="4" maxlength="560" required placeholder="¿Cómo fue trabajar juntos?"></textarea></label>
     <label class="full chk"><input type="checkbox" name="consentimiento" value="sí" required><span>Acepto que se publique con mi nombre y rol</span></label>
     <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="full qf-foot"><button class="pill" type="submit">Enviar reseña</button><p class="qf-msg" id="rv-msg" role="status"></p></div>
@@ -674,13 +675,13 @@ const T = [
 ];
 const escT = t => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const initials = n => n.split(/\s+/).slice(0,2).map(w => w[0] || "").join("").toUpperCase();
-$("tcards").innerHTML = T.map(r => `<figure class="tcard"><header>${r.photo ? `<img class="av" src="${r.photo}" alt="" loading="lazy">` : `<span class="av" aria-hidden="true">${escT(initials(r.name))}</span>`}<p><b>${escT(r.name)}</b>${escT(r.role)}</p></header><p class="st" aria-label="${r.stars} de 5 estrellas">${"★".repeat(r.stars)}<i>${"★".repeat(5-r.stars)}</i></p><blockquote>“${escT(r.text)}”</blockquote></figure>`).join("");
+$("tcards").innerHTML = T.map(r => `<figure class="tcard"><header>${r.photo ? `<img class="av" src="${r.photo}" alt="" loading="lazy">` : `<span class="av" aria-hidden="true">${escT(initials(r.name))}</span>`}<p><b>${escT(r.name)}</b>${escT(r.role)}</p></header><p class="st" aria-label="${r.stars} de 5 estrellas">${"★".repeat(r.stars)}<i>${"★".repeat(5-r.stars)}</i></p><blockquote${r.text.length > 280 ? ` class="long"` : ""}>“${escT(r.text)}”</blockquote></figure>`).join("");
 const rv = $("rv"), rvf = $("rvf"), rmsg = $("rv-msg");
 $("rv-open").onclick = () => rv.showModal();
 $("rv-close").onclick = () => rv.close();
 rv.addEventListener("click", e => { if (e.target === rv) rv.close(); });
 const toast = msg => { const t = Object.assign(document.createElement("div"), {className:"rv-toast", role:"status", textContent:msg}); document.body.append(t); setTimeout(() => t.remove(), 6000); };
-rvf.testimonio.addEventListener("input", () => $("rv-count").textContent = `${rvf.testimonio.value.length}/280`);
+rvf.testimonio.addEventListener("input", () => $("rv-count").textContent = `${rvf.testimonio.value.length}/560`);
 rvf.addEventListener("input", e => { e.target.classList.remove("bad"); if (e.target.name == "estrellas") $("stars").classList.remove("bad"); });
 rvf.addEventListener("submit", async e => {
   e.preventDefault();
@@ -698,7 +699,7 @@ rvf.addEventListener("submit", async e => {
         Estrellas:"★".repeat(+d.estrellas), Nombre:d.nombre, Email:d.email, "Rol y empresa":d.rol, "Trabajamos como":d.relacion, "Reseña":d.testimonio, Consentimiento:d.consentimiento || "no"})});
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.success) throw new Error(j.message || r.status);
-    rvf.reset(); $("rv-count").textContent = "0/280"; rmsg.textContent = ""; rv.close(); toast("¡Gracias por contestar!");
+    rvf.reset(); $("rv-count").textContent = "0/560"; rmsg.textContent = ""; rv.close(); toast("¡Gracias por contestar!");
   } catch (err) {
     console.warn("Reseña:", err);
     rmsg.className = "qf-msg"; rmsg.innerHTML = 'No se ha podido enviar ahora mismo. Inténtalo de nuevo en un momento o escríbeme a <a href="mailto:hello@gerardcollstudio.com">hello@gerardcollstudio.com</a>.';
